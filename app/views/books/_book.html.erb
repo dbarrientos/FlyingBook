@@ -1,17 +1,36 @@
-<div id="<%= dom_id book %>">
-  <p>
-    <strong>Title:</strong>
-    <%= book.title %>
-  </p>
-
-  <p>
-    <strong>Author:</strong>
-    <%= book.author %>
-  </p>
-
-  <p>
-    <strong>Description:</strong>
-    <%= book.description %>
-  </p>
-
+<div id="<%= dom_id book %>" class="bg-white border border-gray-200 rounded-xl shadow-2xs sm:flex dark:bg-neutral-900 dark:border-neutral-700 dark:shadow-neutral-700/70 w-3xl h-1/6 mt-5">
+  <div class="shrink-0 relative w-full rounded-t-xl overflow-hidden pt-[30%] sm:rounded-s-xl sm:max-w-60 md:rounded-se-none md:max-w-xs">
+    <img class="size-full absolute top-0 start-0 object-cover" src="https://images.unsplash.com/photo-1680868543815-b8666dba60f7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=560&q=80" alt="Card Image">
+  </div>
+  <div class="flex flex-wrap">
+    <div class="p-4 flex flex-col h-full sm:p-7">
+      <div class="columns-2">
+        <h3 class="text-lg font-bold text-gray-800 dark:text-white flex-2">
+          <%= book&.title&.titleize %>
+        </h3>
+        <div class="flex items-end justify-end">
+          <%= render "rating", book: book %>
+        </div>
+      </div>
+      <p class="mt-1 text-gray-500 dark:text-neutral-400">
+        <% if params[:action] == "show" %>
+          <%= book&.description %>
+        <% else %>
+          <%= book&.description.truncate(200, separator: " ") %>
+        <% end %>
+      </p>
+      <div class="grid grid-flow-col grid-rows-1 gap-2">
+        <div class="mt-5 sm:mt-auto flex row-start-2 row-span-2">
+          <p class="text-xs text-gray-500 dark:text-neutral-500">
+            Last reviewed <%= time_ago_in_words(book&.updated_at, include_seconds: true) %>
+          </p>
+        </div>
+        <% unless params[:action] == "show" %>
+          <div class="flex items-end justify-end mt-3 row-start-2 row-span-2 space-x-2">
+            <%= link_to "Ver", book, class: "py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-hidden focus:bg-blue-700 focus:outline-hidden focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
 </div>

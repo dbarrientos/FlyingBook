@@ -1,32 +1,25 @@
 class ReviewsController < ApplicationController
+  before_action :set_book
   before_action :set_review, only: %i[ show edit update destroy ]
 
-  # GET /reviews or /reviews.json
-  def index
-    @reviews = Review.all
-  end
-
-  # GET /reviews/1 or /reviews/1.json
-  def show
-  end
-
-  # GET /reviews/new
+  # GET /books/:book_id/reviews/new
   def new
-    @review = Review.new
+    @review = @book.reviews.build
   end
 
-  # GET /reviews/1/edit
+  # GET /books/:book_id/reviews/1/edit
   def edit
   end
 
-  # POST /reviews or /reviews.json
+  # POST /books/:book_id/reviews
   def create
-    @review = Review.new(review_params)
+    @review = @book.reviews.build(review_params)
+    @review.user = current_user if user_signed_in?
 
     respond_to do |format|
       if @review.save
-        format.html { redirect_to @review, notice: "Review was successfully created." }
-        format.json { render :show, status: :created, location: @review }
+        format.html { redirect_to @book, notice: "Review was successfully created." }
+        format.json { render :show, status: :created, location: [@book, @review] }
       else
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @review.errors, status: :unprocessable_entity }
@@ -34,12 +27,12 @@ class ReviewsController < ApplicationController
     end
   end
 
-  # PATCH/PUT /reviews/1 or /reviews/1.json
+  # PATCH/PUT /books/:book_id/reviews/1
   def update
     respond_to do |format|
       if @review.update(review_params)
-        format.html { redirect_to @review, notice: "Review was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @review }
+        format.html { redirect_to @book, notice: "Review was successfully updated.", status: :see_other }
+        format.json { render :show, status: :ok, location: [@book, @review] }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.json { render json: @review.errors, status: :unprocessable_entity }
@@ -47,24 +40,26 @@ class ReviewsController < ApplicationController
     end
   end
 
-  # DELETE /reviews/1 or /reviews/1.json
+  # DELETE /books/:book_id/reviews/1
   def destroy
     @review.destroy!
 
     respond_to do |format|
-      format.html { redirect_to reviews_path, notice: "Review was successfully destroyed.", status: :see_other }
+      format.html { redirect_to @book, notice: "Review was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
     end
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_review
-      @review = Review.find(params.expect(:id))
+    def set_book
+      @book = Book.find(params[:book_id])
     end
 
-    # Only allow a list of trusted parameters through.
+    def set_review
+      @review = @book.reviews.find(params[:id])
+    end
+
     def review_params
-      params.expect(review: [ :score, :description, :user_id, :book_id ])
+      params.require(:review).permit(:score, :description)
     end
 end
